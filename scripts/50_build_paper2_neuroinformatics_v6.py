@@ -463,6 +463,17 @@ def normalize_docx_fonts(path: Path) -> None:
             zout.writestr(item, data)
     tmp.replace(path)
 
+
+def assert_no_file_identifiers(md_text: str) -> None:
+    """Fail the build if the main manuscript embeds a filename or repo-internal path."""
+    patterns = [r"\b[\w\-]+?\.(?:py|csv|tsv|json|txt|cff|xlsx|md|docx|edf|bdf|fif|mat|npy|zip|h5)\b",
+                r"\b(?:scripts|src|release_artifacts|manuscript|submission_Neuroinformatics)/",
+                r"`?requirements_lock"]
+    hits = []
+    for pat in patterns:
+        hits.extend(m.group(0) for m in re.finditer(pat, md_text, flags=re.I))
+    assert not hits, f"File-level identifiers found in main manuscript: {sorted(set(hits))}"
+
 def md_to_docx(md_path: Path, docx_path: Path, is_main: bool = False):
     scratch_dir = Path("/Users/tan/.gemini/antigravity/scratch")
     scratch_dir.mkdir(parents=True, exist_ok=True)
@@ -1036,7 +1047,7 @@ Because repeated cross-validation folds share training observations, per-contras
 Six directed PD center pairs and eight cross-disorder pairs underwent 20 random 50/50 `Split-Target-HC` splits estimating target control statistics strictly on one disjoint control half, with no target label entering training (Supplementary Tables S15, S16, S19). This design is unsupervised target-domain calibration rather than zero-shot transfer; supervised adaptation with target labels was not evaluated, so none of the transfer results should be read as label-free generalization to a new site. Uniform ($k = 0.5$–$5.0$) and mixed ($0.5\\times / 5.0\\times$) voltage scaling evaluated gain robustness vs. target-control calibration error. For MMSE (Study 5) and MoCA/UPDRS-III (Study 7), 10×5 OOF regressions (`GBDT`, `Random Forest`, `RBF SVR`, `Ridge`) used identical 1,000-permutation splits across all four models to derive single-model Split-0 p-values and paired four-model max-statistic p-values (`max r` and `max |r|`; Supplementary Table S14). Because MMSE, MoCA, and UPDRS-III form a separate multiplicity family, four-model max-statistic p-values were additionally Holm-corrected across the three endpoints, and all cross-endpoint comparisons are reported as exploratory. Group comparisons used Welch or paired t-tests ($q_{{10}}$, $q_{{50}}$), and random-effects meta-analysis pooled frontal theta elevation across neurodegenerative PD and dementia cohorts ($k = 4$ overall; $k = 3$ eyes-open PD), noting that $I^2$ carries wide uncertainty at small $k$ (von Hippel, 2015; full $K = 6$ and $k = 2$ subgroup analyses in Supplementary Table S22).
 
 ### 2.7 Software Environment and Code Availability
-All pipelines ran in pinned `Python 3.13.7`, `PyTorch 2.8.0`, `MNE-Python 1.12.1`, `specparam 2.0.0rc7`, `scikit-learn 1.7.2`, `scipy 1.16.2`, and `statsmodels 0.14.6` (`requirements_lock.txt`; Supplementary Table S9). Derived CSVs carry unique `record_uid` primary keys preventing session join collisions. AI-assisted coding and editorial language tools (Antigravity / Gemini assistants) were used to draft modular Python benchmarking scripts and summary builders; the author manually verified all preprocessing code, disk hashes, fold boundaries, and statistical outputs against deterministic CSVs and assumes full responsibility for all claims.
+All pipelines ran in Python 3.13.7 with PyTorch 2.8.0, MNE-Python 1.12.1, specparam 2.0.0rc7, scikit-learn 1.7.2, scipy 1.16.2, and statsmodels 0.14.6; the exact pinned dependency set is documented with the released environment (Online Resource 1, Supplementary Table S9). Every derived feature table is keyed by a unique recording identifier, so repeated sessions from one participant cannot be joined by accident. AI-assisted coding tools were used to draft parts of the analysis scripts and summary builders; the author verified all preprocessing code, file hashes, fold boundaries, and statistical outputs against deterministic outputs and takes full responsibility for every claim.
 
 ---
 
@@ -1114,7 +1125,7 @@ Across {acc['total_unique_participants']} unique participants ({acc['total_analy
 
 ## Information Sharing Statement
 
-All seven datasets remain permanently accessible under their original repository DOIs and licenses: **Study 1** (`ds004902`, CC0: https://doi.org/10.18112/openneuro.ds004902.v1.1.0; Xiang et al., 2024); **Study 2** (`4244171`, CC BY 4.0: https://doi.org/10.6084/m9.figshare.4244171.v5; Mumtaz et al., 2017); **Study 3** (`ds003478`, CC0: https://doi.org/10.18112/openneuro.ds003478.v1.1.0; Cavanagh et al., 2019); **Study 4** (`ds002778`, CC0: https://doi.org/10.18112/openneuro.ds002778.v1.0.5; Rockhill et al., 2020); **Study 5** (`ds004504`, CC0: https://doi.org/10.18112/openneuro.ds004504.v1.0.6; Miltiadous et al., 2023); **Study 6** (`ds003490`, CC0: https://doi.org/10.18112/openneuro.ds003490.v1.0.0; Cavanagh et al., 2018); and **Study 7** (`ds004584`, CC0: https://doi.org/10.18112/openneuro.ds004584.v1.0.0; Singh et al., 2023). All analysis and manuscript-build scripts (`scripts/` and `src/`), `CITATION.cff`, the dependency lock file, the derived session-feature table, participant-grouped fold splits, and out-of-fold predictions are archived publicly at `{GITHUB_URL}` (release tag `{RELEASE_TAG}`; MIT License for code, CC BY 4.0 for derived tables per `release_artifacts/DATA_LICENSES.md`), with full supplementary tables and figures embedded directly in `Online Resource 1`.
+All seven datasets remain permanently accessible under their original repository DOIs and licenses: **Study 1** (`ds004902`, CC0: https://doi.org/10.18112/openneuro.ds004902.v1.1.0; Xiang et al., 2024); **Study 2** (`4244171`, CC BY 4.0: https://doi.org/10.6084/m9.figshare.4244171.v5; Mumtaz et al., 2017); **Study 3** (`ds003478`, CC0: https://doi.org/10.18112/openneuro.ds003478.v1.1.0; Cavanagh et al., 2019); **Study 4** (`ds002778`, CC0: https://doi.org/10.18112/openneuro.ds002778.v1.0.5; Rockhill et al., 2020); **Study 5** (`ds004504`, CC0: https://doi.org/10.18112/openneuro.ds004504.v1.0.6; Miltiadous et al., 2023); **Study 6** (`ds003490`, CC0: https://doi.org/10.18112/openneuro.ds003490.v1.0.0; Cavanagh et al., 2018); and **Study 7** (`ds004584`, CC0: https://doi.org/10.18112/openneuro.ds004584.v1.0.0; Singh et al., 2023). The complete analysis and manuscript-build code, the citation metadata, the pinned dependency set, the derived session-feature table, the participant-grouped fold partitions, and the out-of-fold predictions are archived publicly at `{GITHUB_URL}` (release tag `{RELEASE_TAG}`; MIT Licence for code, CC BY 4.0 for derived tables, with per-source licence terms recorded inside the archive), with full supplementary tables and figures embedded directly in `Online Resource 1`.
 
 ---
 
@@ -1990,6 +2001,7 @@ def main():
 
     d = load_all_benchmark_data()
     main_md = build_main_manuscript(d)
+    assert_no_file_identifiers(main_md)
     supp_md = build_supplementary_material(d)
 
     MAIN_MD.write_text(main_md, encoding="utf-8")
