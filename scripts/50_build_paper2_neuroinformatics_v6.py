@@ -432,6 +432,37 @@ def add_markdown_sub_sup(s: str) -> str:
     return "".join(chunk if idx % 2 == 1 else _conv(chunk) for idx, chunk in enumerate(parts))
 
 
+
+def normalize_docx_fonts(path: Path) -> None:
+    """Force one type family (Times New Roman) across body, tables, and inline code."""
+    tmp = path.with_suffix(".tmp.docx")
+    with zipfile.ZipFile(path, "r") as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "word/styles.xml":
+                txt = data.decode("utf-8")
+                txt = re.sub(
+                    r'<w:docDefaults>.*?</w:docDefaults>',
+                    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" '
+                    'w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="SimSun"/>'
+                    '<w:sz w:val="24"/><w:szCs w:val="24"/>'
+                    '<w:lang w:bidi="ar-SA" w:eastAsia="zh-CN" w:val="en-US"/></w:rPr></w:rPrDefault>'
+                    '<w:pPrDefault><w:pPr><w:spacing w:after="200"/></w:pPr></w:pPrDefault></w:docDefaults>',
+                    txt, flags=re.S)
+                txt = re.sub(r'w:ascii="Consolas"', 'w:ascii="Times New Roman"', txt)
+                txt = re.sub(r'w:hAnsi="Consolas"', 'w:hAnsi="Times New Roman"', txt)
+                txt = txt.replace('<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>',
+                                  '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>')
+                data = txt.encode("utf-8")
+            elif item.filename == "word/document.xml":
+                txt = data.decode("utf-8")
+                txt = re.sub(r'w:ascii="Consolas"', 'w:ascii="Times New Roman"', txt)
+                txt = re.sub(r'w:hAnsi="Consolas"', 'w:hAnsi="Times New Roman"', txt)
+                txt = re.sub(r'w:asciiTheme="minorHAnsi"', 'w:ascii="Times New Roman"', txt)
+                data = txt.encode("utf-8")
+            zout.writestr(item, data)
+    tmp.replace(path)
+
 def md_to_docx(md_path: Path, docx_path: Path, is_main: bool = False):
     scratch_dir = Path("/Users/tan/.gemini/antigravity/scratch")
     scratch_dir.mkdir(parents=True, exist_ok=True)
@@ -445,6 +476,7 @@ def md_to_docx(md_path: Path, docx_path: Path, is_main: bool = False):
         raise RuntimeError(f"Pandoc failed for {md_path.name}:\n{res.stderr}")
     style_submission_doc(docx_path, is_main=is_main)
     patch_settings(docx_path)
+    normalize_docx_fonts(docx_path)
 
 
 def md_to_pdf_via_chrome(md_path: Path, pdf_path: Path, is_main: bool = False):
@@ -488,7 +520,7 @@ def md_to_pdf_via_chrome(md_path: Path, pdf_path: Path, is_main: bool = False):
       th:first-child, td:first-child {{ text-align: left; }}
       thead tr {{ border-top: 1.5px solid #000; border-bottom: 0.8px solid #000; font-weight: bold; }}
       tbody tr:last-child {{ border-bottom: 1.5px solid #000; }}
-      code {{ font-family: "Courier New", monospace; font-size: 8.5pt; color: #0f172a; }}
+      code {{ font-family: "Times New Roman", Times, serif; font-style: italic; font-size: {body_pt}; color: #111827; }}
       hr {{ border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0; }}
     </style>
     """
@@ -979,7 +1011,7 @@ Seven publicly available resting-state EEG archives from OpenNeuro and Figshare 
 ### 2.2 EEG Preprocessing and Archive Auditing
 Recordings were mapped to the standard 19-channel 10–20 montage (`Fp1, Fp2, F7, F3, Fz, F4, F8, T7, C3, Cz, C4, T8, P7, P3, Pz, P4, P8, O1, O2`; Supplementary Table S5), common-average referenced (CAR), zero-phase FIR bandpass filtered (1.0–40.0 Hz, Hamming window), resampled to 250 Hz, and segmented into 4.0 s epochs using 150 μV peak-to-peak rejection (200 μV fallback in Study 7; Supplementary Table S8). Power spectral densities (PSD) and spectral fitting errors are expressed in Bels (B, log~10~[μV^2^/Hz]).
 
-Two archive-level integrity checks verified recording fidelity. First, Study 7 BIDS sidecars (`sub-001_task-Rest_eeg.json`) specify 63 channels referenced online to `Pz`. Adding zero-initialized `Pz` prior to 19-channel CAR algebraically reconstructs $V_{{\\mathrm{{Pz}}}} - \\mathrm{{CAR}}_{{19}} = -\\mathrm{{CAR}}_{{19}}$; to confirm invariance against reconstruction assumptions across all 149 participants, I additionally built strictly 18-channel physically recorded `CAR18_NoPz` (72-D features, $18 \\times 18$ OMST) and spherical-spline interpolated `CAR19_SplinePz` pipelines directly from raw files (Supplementary Table S28). Clean epoch counts differed across groups in Studies 1 (p = 0.0103), 2a (p = 0.0040), and 5 (p = 0.0006), so chronological-age and clean-epoch ANCOVAs tested confounding (Supplementary Table S25). Second, raw unfiltered EDF headers (`sfreq`, `highpass`, `lowpass`, `prefilter`, `meas_date`, SHA-256) and unfiltered 0.5–80 Hz Welch PSDs (0.50 Hz step) were extracted across all 58 Study 2 EC files.
+Two archive-level integrity checks verified recording fidelity. First, the Study 7 BIDS sidecar metadata specify 63 channels with an online `Pz` reference. Adding zero-initialized `Pz` prior to 19-channel CAR algebraically reconstructs $V_{{\\mathrm{{Pz}}}} - \\mathrm{{CAR}}_{{19}} = -\\mathrm{{CAR}}_{{19}}$; to confirm invariance against reconstruction assumptions across all 149 participants, I additionally built strictly 18-channel physically recorded `CAR18_NoPz` (72-D features, $18 \\times 18$ OMST) and spherical-spline interpolated `CAR19_SplinePz` pipelines directly from raw files (Supplementary Table S28). Clean epoch counts differed across groups in Studies 1 (p = 0.0103), 2a (p = 0.0040), and 5 (p = 0.0006), so chronological-age and clean-epoch ANCOVAs tested confounding (Supplementary Table S25). Second, raw unfiltered EDF headers (`sfreq`, `highpass`, `lowpass`, `prefilter`, `meas_date`, SHA-256) and unfiltered 0.5–80 Hz Welch PSDs (0.50 Hz step) were extracted across all 58 Study 2 EC files.
 
 ### 2.3 Spectral Parameterization
 Welch PSDs (2.0 s Hamming sub-windows, 50% overlap, 0.50 Hz resolution) were parameterized across all 13,927 spectra with `SpectralGroupModel` in `specparam v2.0.0rc7` (Donoghue et al., 2020; `aperiodic_mode='fixed'`, `peak_width_limits=[1.0, 12.0]` Hz, `max_n_peaks=6`, `min_peak_height=0.05` B, `peak_threshold=2.0` SD; Supplementary Section S1.1, Figure S1). Full-archive verification against stable `fooof v1.1.1` across all 13,927 spectra confirmed virtual identity (r_chi = {ff_all['pearson_r_chi']:.4f}, r_theta = {ff_all['pearson_r_theta']:.4f}; lowest cohort Iowa r_chi = 0.9902; Supplementary Table S27B). Sensitivity across fit boundaries was evaluated on a 25-configuration 2D grid (105 cohort evaluations crossing $f_{{\\min}} \\in [1.0, 3.0]$ Hz and $f_{{\\max}} \\in [25.0, 40.0]$ Hz across Studies 2, 3, 5c, and 7, plus $f_{{\\max}}$ up to 45.0 Hz on raw Study 2 EDFs; Supplementary Table S27A). Primary models fitted the passband-interior [2.0, 30.0] Hz interval:
@@ -1082,7 +1114,7 @@ Across {acc['total_unique_participants']} unique participants ({acc['total_analy
 
 ## Information Sharing Statement
 
-All seven datasets remain permanently accessible under their original repository DOIs and licenses: **Study 1** (`ds004902`, CC0: https://doi.org/10.18112/openneuro.ds004902.v1.1.0; Xiang et al., 2024); **Study 2** (`4244171`, CC BY 4.0: https://doi.org/10.6084/m9.figshare.4244171.v5; Mumtaz et al., 2017); **Study 3** (`ds003478`, CC0: https://doi.org/10.18112/openneuro.ds003478.v1.1.0; Cavanagh et al., 2019); **Study 4** (`ds002778`, CC0: https://doi.org/10.18112/openneuro.ds002778.v1.0.5; Rockhill et al., 2020); **Study 5** (`ds004504`, CC0: https://doi.org/10.18112/openneuro.ds004504.v1.0.6; Miltiadous et al., 2023); **Study 6** (`ds003490`, CC0: https://doi.org/10.18112/openneuro.ds003490.v1.0.0; Cavanagh et al., 2018); and **Study 7** (`ds004584`, CC0: https://doi.org/10.18112/openneuro.ds004584.v1.0.0; Singh et al., 2023). All Python benchmarking scripts (`src/`, `scripts/47_run_v5_forensics_and_refinements.py`, `scripts/49_run_v6_sensitivities.py`, `scripts/50_build_paper2_neuroinformatics_v6.py`, `scripts/51_generate_v6_figures.py`, `scripts/52_run_v7_reviewer_remediations.py`), `CITATION.cff`, `requirements_lock.txt`, derived features (`release_artifacts/derived_session_features_733.csv`), participant-grouped fold splits (`cv_fold_indices_split0.csv`), and out-of-fold predictions (`oof_predictions_split0.csv`) are archived publicly at `{GITHUB_URL}` (release tag `{RELEASE_TAG}`; MIT License for code, CC BY 4.0 for derived tables per `release_artifacts/DATA_LICENSES.md`), with full supplementary tables and figures embedded directly in `Online Resource 1`.
+All seven datasets remain permanently accessible under their original repository DOIs and licenses: **Study 1** (`ds004902`, CC0: https://doi.org/10.18112/openneuro.ds004902.v1.1.0; Xiang et al., 2024); **Study 2** (`4244171`, CC BY 4.0: https://doi.org/10.6084/m9.figshare.4244171.v5; Mumtaz et al., 2017); **Study 3** (`ds003478`, CC0: https://doi.org/10.18112/openneuro.ds003478.v1.1.0; Cavanagh et al., 2019); **Study 4** (`ds002778`, CC0: https://doi.org/10.18112/openneuro.ds002778.v1.0.5; Rockhill et al., 2020); **Study 5** (`ds004504`, CC0: https://doi.org/10.18112/openneuro.ds004504.v1.0.6; Miltiadous et al., 2023); **Study 6** (`ds003490`, CC0: https://doi.org/10.18112/openneuro.ds003490.v1.0.0; Cavanagh et al., 2018); and **Study 7** (`ds004584`, CC0: https://doi.org/10.18112/openneuro.ds004584.v1.0.0; Singh et al., 2023). All analysis and manuscript-build scripts (`scripts/` and `src/`), `CITATION.cff`, the dependency lock file, the derived session-feature table, participant-grouped fold splits, and out-of-fold predictions are archived publicly at `{GITHUB_URL}` (release tag `{RELEASE_TAG}`; MIT License for code, CC BY 4.0 for derived tables per `release_artifacts/DATA_LICENSES.md`), with full supplementary tables and figures embedded directly in `Online Resource 1`.
 
 ---
 
@@ -1644,6 +1676,9 @@ Pure-PyTorch `NormativeGCN` (`src/harmonizer_and_graph.py`) processes $N_{{\\mat
             f"{r['tuned_lr_auc']:.3f} | {r['linear_svm_auc']:.3f} | {r['rf_auc']:.3f} | "
             f"{r['moca_svr_r']:+.3f} (R²={r['moca_svr_r2']:+.3f}) | {r['updrs_gbdt_r']:+.3f} (R²={r['updrs_gbdt_r2']:+.3f}) |"
         )
+    parts.append(
+        "*Note.* Study 7 ships BIDS sidecar metadata (`sub-001_task-Rest_eeg.json`) declaring 63 channels with an online `Pz` reference; the 72-D `CAR18_NoPz` features and 18 × 18 OMST graphs were rebuilt from raw files to test whether the three architectures depend on the reconstruction convention rather than on a physically recorded `Pz` electrode."
+    )
     return "\n".join(parts)
 
 
