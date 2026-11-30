@@ -619,7 +619,7 @@ def backup_and_deduplicate():
             assert np.all(r["sp_fit_ok"]), f"Failed fit in {ckey} idx={idx}"
             r["x"] = r["x_specparam_resid"].clone()
             r["x_specparam_1to40"] = s140_recs[idx]["x_specparam_resid"].clone()
-            r["x_masked_ols_1to40"] = s140_recs[idx]["x_masked_ols"].clone()
+            r["x_masked_ols_1to40"] = s140_recs[idx]["x_masked_ols_win"].clone()
             r["x_masked_ols_2to30"] = r["x_masked_ols_win"].clone()
             r["adj_weighted"] = (r["adj"] * r["pli"]).clone()
             r["omst_edge_count"] = int(np.sum(np.triu(r["adj"].numpy() > 0.5, k=1)))
@@ -651,7 +651,7 @@ def backup_and_deduplicate():
             r2_arr = np.concatenate([np.asarray(r["sp_r2"], dtype=float) for r in recs])
             mae_arr = np.concatenate([np.asarray(r["sp_mae"], dtype=float) for r in recs])
             npk_arr = np.concatenate([np.asarray(r["sp_n_peaks"], dtype=float) for r in recs])
-            chi_o = np.concatenate([np.asarray(r["x_masked_ols"][:, 3].numpy(), dtype=float) for r in recs])
+            chi_o = np.concatenate([np.asarray(r["x_masked_ols_win"][:, 3].numpy(), dtype=float) for r in recs])
             chi_s = np.concatenate([np.asarray(r["x_specparam_resid"][:, 3].numpy(), dtype=float) for r in recs])
             diag_fit_rows.append({
                 "fit_window_hz": win_lbl,

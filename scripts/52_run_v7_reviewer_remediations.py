@@ -180,6 +180,7 @@ def run_per_contrast_and_mixed_effects_tost():
         ("k=7 Drop 5b (AD Only)", [c for c in nn8_names if not c.startswith("Study 5b:")]),
         ("k=7 Drop 5a (FTD Only)", [c for c in nn8_names if not c.startswith("Study 5a:")]),
         ("k=7 Excl. Study 2", [c for c in nn8_names if not c.startswith("Study 2:")]),
+        ("k=6 Drop 5b & Excl. Study 2", [c for c in nn8_names if not c.startswith("Study 5b:") and not c.startswith("Study 2:")]),
     ]
     for scope_lbl, idxs in scopes:
         tmp = []

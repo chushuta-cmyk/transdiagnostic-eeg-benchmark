@@ -645,45 +645,45 @@ def plot_figure_s4():
 def plot_figure_s5(master):
     acc = master["accounting"]
     c_dict = acc["cohorts"]
-    fig, ax = plt.subplots(figsize=(14.5, 6.8), dpi=300)
+    fig, ax = plt.subplots(figsize=(15.0, 7.2), dpi=300)
     ax.axis("off")
-    def box(x, y, w, h, text, bg="#f8fafc", ec="#1e293b", fs=8.0):
+    def box(x, y, w, h, text, bg="#f8fafc", ec="#1e293b", fs=8.2):
         ax.add_patch(patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.006,rounding_size=0.016", facecolor=bg, edgecolor=ec, lw=1.2, zorder=2))
         ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color="#0f172a", zorder=3)
     def arrow(x1, y1, x2, y2):
         ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="->", color="#334155", lw=1.2), zorder=1)
 
-    box(0.16, 0.84, 0.68, 0.12,
-        f"Seven OpenNeuro / Figshare Cohorts: Enrolled N = {acc['enrolled_participants']} | Excluded N = {acc['excluded_participants']} (6 QC + 2 BDI + 2 SHA-256 dups)\n"
-        f"Primary Unique Benchmark: N = {acc['total_unique_participants']} Participants ({acc['total_analyzed_sessions']} Primary Sessions; {acc['total_with_mumtaz_eo']} Total = {acc['total_with_mumtaz_eo']*19:,} Spectra)",
-        bg="#e2e8f0", ec="#0f172a", fs=8.3)
+    box(0.08, 0.84, 0.84, 0.13,
+        f"Seven OpenNeuro / Figshare Cohorts: Enrolled N = {acc['enrolled_participants']} | Excluded N = {acc['excluded_participants']} (6 no EC EDF + 2 BDI + 2 SHA-256 dups)\n"
+        f"Primary Analysis Sample: N = {acc['total_unique_participants']} Unique Participants ({acc['total_analyzed_sessions']} Primary Sessions) | +5 Secondary Study 2b EO-Only = 569 Total Unique Individuals ({acc['total_with_mumtaz_eo']} Recordings = {acc['total_with_mumtaz_eo']*19:,} Spectra)",
+        bg="#e2e8f0", ec="#0f172a", fs=8.4)
     items = [
-        ("Study 1: Sleep Debt\n(ds004902)", c_dict["Study 1 (Sleep ds004902)"], "0 Excluded\n(Complete pairs)", "71 SD vs 71 NS\nPaired Crossover"),
-        ("Study 2: Outpatient MDD\n(Figshare 4244171)", c_dict["Study 2 (Mumtaz MDD 4244171)"], "8 Excl (6 QC + 2 dup)\n(+61 TASK, +2 H S15\nID-prefix EO skipped)", "29 MDD, 27 HC EC\n(+58 uniq EO)"),
-        ("Study 3: Univ. Dep.\n(ds003478)", c_dict["Study 3 (Cavanagh ds003478)"], "2 Excluded\n(Borderline\nBDI 10–13)", "44 Dep (BDI>=14)\nvs 75 HC (BDI<=7)"),
-        ("Study 4: UCSD PD\n(ds002778)", c_dict["Study 4 (UCSD PD ds002778)"], "0 Excluded\n(All valid;\n31 pts / 46 sess)", "15 PD (ON/OFF)\n+ 16 HC"),
-        ("Study 5: Dementia\n(ds004504)", c_dict["Study 5 (AHEPA Dementia ds004504)"], "0 Excluded\n(All valid)", "36 AD + 23 FTD\nvs 29 HC"),
-        ("Study 6: UNM PD\n(ds003490)", c_dict["Study 6 (UNM PD ds003490)"], "0 Excluded\nPure 60s EO Rest\n(Task removed)", "25 PD (ON/OFF)\n+ 25 HC (+74 EC)"),
-        ("Study 7: Iowa PD\n(ds004584)", c_dict["Study 7 (Iowa PD ds004584)"], "0 Excluded\n(Pz ref CAR;\n18-ch CAR checked)", "100 PD vs 49 HC\nIndependent Sample"),
+        ("Study 1: Sleep Debt\n(ds004902)", c_dict["Study 1 (Sleep ds004902)"], "0 Excluded\n(Complete pairs)", "Analyzed:\nN=71 (142 sess)\n71 SD vs 71 NS\nPaired Crossover"),
+        ("Study 2: Outpatient MDD\n(Figshare 4244171)", c_dict["Study 2 (Mumtaz MDD 4244171)"], "8 Excl (6 no EC EDF + 2 dup)\n(+61 TASK, +2 H S15\nID-prefix EO skipped)", "Analyzed Primary EC:\nN=56 (29 MDD, 27 HC)\nSecondary EO: N=58\n(53 overlap + 5 EO-only = 61 uniq)"),
+        ("Study 3: Univ. Dep.\n(ds003478)", c_dict["Study 3 (Cavanagh ds003478)"], "2 Excluded\n(Borderline\nBDI 10–13)", "Analyzed:\nN=119 (119 sess)\n44 Dep (BDI>=14)\nvs 75 HC (BDI<=7)"),
+        ("Study 4: UCSD PD\n(ds002778)", c_dict["Study 4 (UCSD PD ds002778)"], "0 Excluded\n(All valid;\n31 pts / 46 sess)", "Analyzed:\nN=31 (46 sess)\n15 PD (ON/OFF)\n+ 16 HC"),
+        ("Study 5: Dementia\n(ds004504)", c_dict["Study 5 (AHEPA Dementia ds004504)"], "0 Excluded\n(All valid)", "Analyzed:\nN=88 (88 sess)\n36 AD + 23 FTD\nvs 29 HC"),
+        ("Study 6: UNM PD\n(ds003490)", c_dict["Study 6 (UNM PD ds003490)"], "0 Excluded\nPure 60s EO Rest\n(Task removed)", "Analyzed:\nN=50 (75 sess)\n25 PD (ON/OFF)\n+ 25 HC (+74 EC)"),
+        ("Study 7: Iowa PD\n(ds004584)", c_dict["Study 7 (Iowa PD ds004584)"], "0 Excluded\n(Pz ref CAR;\n18-ch CAR checked)", "Analyzed:\nN=149 (149 sess)\n100 PD vs 49 HC\nIndependent Sample"),
     ]
-    xs, w_box = np.linspace(0.012, 0.862, 7), 0.126
+    xs, w_box = np.linspace(0.010, 0.862, 7), 0.128
     for x, (t_str, meta, exc_str, fin_str) in zip(xs, items):
         cx = x + w_box / 2
         arrow(0.50, 0.834, cx, 0.726)
-        box(x, 0.57, w_box, 0.15, f"{t_str}\nEnrolled: N={meta['enrolled']}", bg="#eff6ff", ec="#2563eb", fs=7.3)
+        box(x, 0.57, w_box, 0.15, f"{t_str}\nEnrolled: N={meta['enrolled']}", bg="#eff6ff", ec="#2563eb", fs=7.5)
         arrow(cx, 0.564, cx, 0.486)
         bg_c = "#fef2f2" if meta["excluded"] > 0 else ("#fffbeb" if "Pure" in exc_str else "#f0fdf4")
         ec_c = "#dc2626" if meta["excluded"] > 0 else ("#d97706" if "Pure" in exc_str else "#16a34a")
-        box(x, 0.34, w_box, 0.14, exc_str, bg=bg_c, ec=ec_c, fs=6.9)
+        box(x, 0.34, w_box, 0.14, exc_str, bg=bg_c, ec=ec_c, fs=7.2)
         arrow(cx, 0.334, cx, 0.256)
-        box(x, 0.10, w_box, 0.15, f"Analyzed:\nN={meta['analyzed_pts']} ({meta['analyzed_sessions']} sess)\n{fin_str}", bg="#f0fdf4", ec="#15803d", fs=6.9)
-        arrow(cx, 0.094, 0.50, 0.026)
+        box(x, 0.08, w_box, 0.17, fin_str, bg="#f0fdf4", ec="#15803d", fs=7.2)
+        arrow(cx, 0.074, 0.50, 0.018)
 
-    box(0.06, -0.09, 0.88, 0.11,
+    box(0.06, -0.10, 0.88, 0.11,
         f"Harmonized 19-ch Pipeline: 250 Hz, 2.0 s Welch PSD (0.50 Hz df), Interior [2.0, 30.0] Hz specparam v2.0.0rc7 (0/13,927 fails; full fooof v1.1.1 r >= 0.996)\n"
         f"Fold-Nested Normative Z-Scoring, 10×5 True Participant-Grouped CV (+ Study 4/6 Participant-Level AUC), OMST (0.0% isolated nodes)",
-        bg="#dcfce7", ec="#166534", fs=8.1)
-    ax.set_xlim(-0.01, 1.01); ax.set_ylim(-0.12, 0.99)
+        bg="#dcfce7", ec="#166534", fs=8.3)
+    ax.set_xlim(-0.01, 1.01); ax.set_ylim(-0.13, 0.99)
     save_fig(fig, "fig_S5_enrollment_flowchart", is_main=False)
 
 

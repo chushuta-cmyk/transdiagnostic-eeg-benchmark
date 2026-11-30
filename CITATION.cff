@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this benchmark suite or derived artifacts, please cite both the software release and the accompanying Neuroinformatics manuscript."
+message: "If you use this benchmark suite or derived artifacts, please cite the software repository and accompanying manuscript."
 title: "An Open Multi-Cohort EEG Benchmark for Spectral Parameterization, Sensor Graphs, and Reproducibility Audits"
-version: "v6.0.0"
-date-released: "2026-11-19"
+version: "1.0.0"
+date-released: "2026-11-30"
 license: "MIT"
 repository-code: "https://github.com/chushuta-cmyk/transdiagnostic-eeg-benchmark"
 authors:
